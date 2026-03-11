@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>石头剪刀布 🦞</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2rem;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+
+        .score-item {
+            text-align: center;
+        }
+
+        .score-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .score-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .choices {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .choice-btn {
+            font-size: 3rem;
+            padding: 20px 30px;
+            border: none;
+            border-radius: 15px;
+            background: #f0f0f0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .choice-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            background: #e0e0e0;
+        }
+
+        .choice-btn:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .result.win {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            color: white;
+        }
+
+        .result.lose {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .result.draw {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .result-text {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .result-detail {
+            font-size: 1.1rem;
+        }
+
+        .history {
+            margin-top: 20px;
+            text-align: left;
+        }
+
+        .history h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .history-list {
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            background: #f8f9fa;
+            padding: 8px 12px;
+            border-radius: 8px;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .history-item.win { border-left: 4px solid #43e97b; }
+        .history-item.lose { border-left: 4px solid #f5576c; }
+        .history-item.draw { border-left: 4px solid #4facfe; }
+
+        .reset-btn {
+            margin-top: 20px;
+            padding: 12px 30px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .reset-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🦞 石头剪刀布</h1>
+        <p class="subtitle">来一局吗？</p>
+
+        <div class="score-board">
+            <div class="score-item">
+                <div class="score-label">你赢了</div>
+                <div class="score-value" id="winScore">0</div>
+            </div>
+            <div class="score-item">
+                <div class="score-label">平局</div>
+                <div class="score-value" id="drawScore">0</div>
+            </div>
+            <div class="score-item">
+                <div class="score-label">电脑赢了</div>
+                <div class="score-value" id="loseScore">0</div>
+            </div>
+        </div>
+
+        <div class="choices">
+            <button class="choice-btn" onclick="play('rock')">🪨</button>
+            <button class="choice-btn" onclick="play('scissors')">✂️</button>
+            <button class="choice-btn" onclick="play('paper')">📄</button>
+        </div>
+
+        <div class="result" id="result">
+            <div class="result-text">选择你的出招！</div>
+        </div>
+
+        <div class="history">
+            <h3>📋 对战记录</h3>
+            <div class="history-list" id="historyList"></div>
+        </div>
+
+        <button class="reset-btn" onclick="reset()">🔄 重置比分</button>
+    </div>
+
+    <script>
+        const choices = {
+            'rock': { name: '石头', emoji: '🪨', beats: 'scissors' },
+            'scissors': { name: '剪刀', emoji: '✂️', beats: 'paper' },
+            'paper': { name: '布', emoji: '📄', beats: 'rock' }
+        };
+
+        let scores = { win: 0, draw: 0, lose: 0 };
+        let history = [];
+
+        function play(playerChoice) {
+            const keys = Object.keys(choices);
+            const computerChoice = keys[Math.floor(Math.random() * keys.length)];
+            
+            let result;
+            if (playerChoice === computerChoice) {
+                result = 'draw';
+            } else if (choices[playerChoice].beats === computerChoice) {
+                result = 'win';
+                scores.win++;
+            } else {
+                result = 'lose';
+                scores.lose++;
+            }
+
+            updateScores();
+            showResult(playerChoice, computerChoice, result);
+            addToHistory(playerChoice, computerChoice, result);
+        }
+
+        function updateScores() {
+            document.getElementById('winScore').textContent = scores.win;
+            document.getElementById('drawScore').textContent = scores.draw;
+            document.getElementById('loseScore').textContent = scores.lose;
+        }
+
+        function showResult(player, computer, result) {
+            const resultDiv = document.getElementById('result');
+            const resultText = result === 'win' ? '🎉 你赢了！' : result === 'lose' ? '😢 你输了！' : '🤝 平局！';
+            
+            resultDiv.className = `result ${result}`;
+            resultDiv.innerHTML = `
+                <div class="result-text">${resultText}</div>
+                <div class="result-detail">
+                    你：${choices[player].emoji} ${choices[player].name} 
+                    vs 
+                    电脑：${choices[computer].emoji} ${choices[computer].name}
+                </div>
+            `;
+        }
+
+        function addToHistory(player, computer, result) {
+            history.unshift({ player, computer, result });
+            if (history.length > 10) history.pop();
+            
+            const historyDiv = document.getElementById('historyList');
+            historyDiv.innerHTML = history.map(h => {
+                const resultText = h.result === 'win' ? '胜' : h.result === 'lose' ? '负' : '平';
+                return `
+                    <div class="history-item ${h.result}">
+                        <span>你${choices[h.player].emoji} vs 电脑${choices[h.computer].emoji}</span>
+                        <span>${resultText}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function reset() {
+            scores = { win: 0, draw: 0, lose: 0 };
+            history = [];
+            updateScores();
+            document.getElementById('result').className = 'result';
+            document.getElementById('result').innerHTML = '<div class="result-text">选择你的出招！</div>';
+            document.getElementById('historyList').innerHTML = '';
+        }
+    </script>
+</body>
+</html>
